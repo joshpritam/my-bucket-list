@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horizon — Bucket List & Goal Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Main Application Shell -->
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div>
+          <h1>Horizon</h1>
+          <p class="subtitle">Personal bucket list &amp; goal tracker</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-export" class="btn btn-secondary" title="Download backup as JSON">
+          Export JSON
+        </button>
+        <label for="input-import" class="btn btn-secondary file-label" title="Restore backup from JSON">
+          Import JSON
+        </label>
+        <input id="input-import" type="file" accept="application/json,.json" hidden />
+        <button id="btn-new-item" class="btn btn-primary">
+          + New item
+        </button>
+      </div>
+    </header>
+
+    <!-- Overview Dashboard -->
+    <section class="overview" aria-label="Progress overview">
+      <div class="stat-card">
+        <span class="stat-label">Total items</span>
+        <strong id="stat-total" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">In progress</span>
+        <strong id="stat-progress" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Completed</span>
+        <strong id="stat-completed" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card stat-card--wide">
+        <div class="stat-row">
+          <span class="stat-label">Overall completion</span>
+          <strong id="stat-percent" class="stat-value-sm">0%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall-progress-track">
+          <div id="overall-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls: Category Filter, Status Filter, View Toggle & Search -->
+    <section class="controls-bar" aria-label="Filters and view controls">
+      <div class="category-chips" id="category-chips" role="tablist" aria-label="Filter by category">
+        <!-- Populated dynamically by app.js -->
+      </div>
+
+      <div class="controls-right">
+        <input
+          id="input-search"
+          type="search"
+          class="input-search"
+          placeholder="Search items..."
+          aria-label="Search bucket list items and goals"
+        />
+
+        <select id="select-type" class="select-control" aria-label="Filter by type">
+          <option value="all">All types</option>
+          <option value="goal">Goals</option>
+          <option value="bucket">Bucket list</option>
+        </select>
+
+        <select id="select-status" class="select-control" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="active">In progress</option>
+          <option value="completed">Completed</option>
+        </select>
+
+        <button id="btn-manage-cats" class="btn btn-ghost" title="Add or remove categories">
+          Categories
+        </button>
+
+        <div class="view-toggle" role="group" aria-label="View layout">
+          <button id="view-grid" class="toggle-btn is-active" aria-pressed="true" title="Card grid view">Cards</button>
+          <button id="view-board" class="toggle-btn" aria-pressed="false" title="Grouped board view">Board</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Summary Breakdown -->
+    <section id="category-summary" class="category-summary" aria-label="Totals per category">
+      <!-- Populated dynamically by app.js -->
+    </section>
+
+    <!-- Main Content Area (Cards or Board) -->
+    <main id="items-container" class="items-grid" aria-live="polite">
+      <!-- Populated dynamically by app.js -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state" hidden>
+      <div class="empty-icon" aria-hidden="true">🌿</div>
+      <h2>Nothing here yet</h2>
+      <p>Start by adding your first dream, adventure, or personal goal.</p>
+      <button id="btn-empty-add" class="btn btn-primary">+ Add your first item</button>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Item -->
+  <dialog id="item-modal" class="modal" aria-labelledby="modal-title">
+    <form id="item-form" class="modal-card" method="dialog">
+      <div class="modal-header">
+        <h2 id="modal-title">New item</h2>
+        <button type="button" class="icon-btn" id="btn-close-item-modal" aria-label="Close modal">✕</button>
+      </div>
+
+      <input type="hidden" id="item-id" />
+
+      <div class="form-group">
+        <label for="item-title">Title</label>
+        <input id="item-title" type="text" required maxlength="100" placeholder="e.g., Visit Ladakh, Run a 10K" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="item-type">Type</label>
+          <select id="item-type">
+            <option value="goal">Personal goal (with progress)</option>
+            <option value="bucket">Bucket list item</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="item-category">Category</label>
+          <select id="item-category" required>
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="item-notes">Notes (optional)</label>
+        <textarea id="item-notes" rows="3" maxlength="500" placeholder="Why this matters, next steps, or milestones..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="item-target-date">Target date (optional)</label>
+          <input id="item-target-date" type="date" />
+        </div>
+
+        <div class="form-group" id="group-progress">
+          <label for="item-progress">Progress: <span id="item-progress-label">0%</span></label>
+          <input id="item-progress" type="range" min="0" max="100" step="5" value="0" />
+        </div>
+      </div>
+
+      <div class="form-group checkbox-group" id="group-completed">
+        <label class="checkbox-label">
+          <input id="item-completed" type="checkbox" />
+          <span>Mark as completed</span>
+        </label>
+        <input id="item-completed-date" type="date" aria-label="Completion date" hidden />
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-item">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-item">Save item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Manage Categories -->
+  <dialog id="cat-modal" class="modal" aria-labelledby="cat-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="cat-modal-title">Manage categories</h2>
+        <button type="button" class="icon-btn" id="btn-close-cat-modal" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="cat-form" class="cat-add-form">
+        <input id="cat-name" type="text" required maxlength="28" placeholder="New category name" aria-label="New category name" />
+        <button type="submit" class="btn btn-primary">Add</button>
+      </form>
+
+      <ul id="cat-list" class="cat-list">
+        <!-- Populated dynamically -->
+      </ul>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-done-cats">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Confetti Canvas (for satisfying completion effect) -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
